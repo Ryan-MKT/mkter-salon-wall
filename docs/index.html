@@ -76,9 +76,9 @@
   .form { padding:0 calc(82 * var(--u)); }
   .form h2 { margin:calc(83 * var(--u)) 0 0; font-weight:900; font-size:calc(60 * var(--u)); line-height:1.4; color:#000; }
   .avatar { position:relative; display:block; width:calc(437 * var(--u)); height:calc(437 * var(--u)); margin:calc(129 * var(--u)) auto 0; cursor:pointer; }
-  .avatar .ph { width:100%; height:100%; border-radius:50%; background:var(--gray); overflow:hidden; }
+  .avatar .ph { width:100%; height:100%; border-radius:calc(24 * var(--u)); background:var(--gray); overflow:hidden; }
   .avatar .ph img { width:100%; height:100%; object-fit:cover; display:block; }
-  .avatar .cam { position:absolute; left:calc(312 * var(--u)); top:calc(310 * var(--u)); width:calc(126 * var(--u)); height:calc(126 * var(--u)); border-radius:50%;
+  .avatar .cam { position:absolute; left:calc(345 * var(--u)); top:calc(345 * var(--u)); width:calc(126 * var(--u)); height:calc(126 * var(--u)); border-radius:50%;
     background:#fff; border:1px solid rgba(0,0,0,.1); display:flex; align-items:center; justify-content:center; }
   .avatar .cam img { width:calc(77 * var(--u)); height:calc(77 * var(--u)); opacity:.3; }
   .avatar input { position:absolute; width:1px; height:1px; opacity:0; }
@@ -97,6 +97,20 @@
   .err { color:var(--red); font-weight:700; font-size:calc(34 * var(--u)); text-align:center; min-height:1.4em; margin-top:calc(40 * var(--u)); }
   #send { margin-top:calc(100 * var(--u)); }
   .hint { text-align:center; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:var(--mute); margin-top:calc(25 * var(--u)); }
+  /* 裁切視窗：拖曳移動、滑桿／滾輪／雙指縮放，按確定才採用 */
+  #cropper { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .crop-card { width:min(420px, 100%); background:#fff; border-radius:16px; padding:20px; }
+  .crop-card h3 { margin:0 0 4px; font-weight:900; font-size:18px; color:var(--ink); }
+  .crop-card .tip { margin:0 0 14px; font-weight:700; font-size:13px; color:rgba(0,0,0,.4); }
+  .crop-box { position:relative; width:100%; aspect-ratio:1; overflow:hidden; border-radius:12px; background:#222; touch-action:none; cursor:grab; user-select:none; }
+  .crop-box:active { cursor:grabbing; }
+  .crop-box img { position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; pointer-events:none; }
+  .crop-zoom { display:flex; align-items:center; gap:10px; margin:16px 0 6px; font-weight:900; color:var(--ink); }
+  .crop-zoom input { flex:1; accent-color:var(--ink); }
+  .crop-btns { display:flex; justify-content:flex-end; gap:12px; margin-top:14px; }
+  .crop-btns button { height:44px; padding:0 22px; border-radius:22px; font-weight:900; font-size:16px; }
+  #crop-cancel { color:var(--ink); background:var(--gray); }
+  #crop-ok { color:#fff; background:var(--ink); }
   .text-btns { display:flex; justify-content:center; gap:calc(60 * var(--u)); margin-top:calc(40 * var(--u)); }
   .text-btns button { font-weight:700; font-size:calc(32 * var(--u)); color:var(--mute); text-decoration:underline; }
   .text-btns #del { color:var(--red); }
@@ -147,6 +161,16 @@
   <img class="logo" src="assets/logo.png" alt="MKTer 行銷人沙龍">
 </div>
 
+</div>
+
+<div id="cropper" class="hidden">
+  <div class="crop-card">
+    <h3>調整照片</h3>
+    <p class="tip">拖曳移動位置，拉滑桿或雙指放大縮小</p>
+    <div class="crop-box" id="crop-box"><img id="crop-img" alt=""></div>
+    <label class="crop-zoom">－<input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1">＋</label>
+    <div class="crop-btns"><button id="crop-cancel" type="button">取消</button><button id="crop-ok" type="button">確定</button></div>
+  </div>
 </div>
 
 <script src="config.js"></script>
@@ -307,23 +331,91 @@ function startFlow(note) {
   show('form-view');
 }
 
-// 縮圖成最長邊 900px 的 JPEG，檔案小、伺服器只需收 JPEG
-function toJpeg(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, 900 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.82));
-    };
-    img.onerror = () => reject(new Error('無法讀取這張圖片'));
-    img.src = url;
-  });
+// 裁切：正方形框，照片至少要蓋滿框；按確定輸出 900×900 的 JPEG
+const crop = { img: null, url: null, zoom: 1, x: 0, y: 0, pointers: new Map(), pinch: null };
+const cropSize = () => $('crop-box').clientWidth;
+const cropScale = () => cropSize() / Math.min(crop.img.naturalWidth, crop.img.naturalHeight) * crop.zoom;
+function cropDraw() {
+  const S = cropSize(), k = cropScale();
+  // 不讓照片邊緣露出框內
+  crop.x = Math.min(0, Math.max(S - crop.img.naturalWidth * k, crop.x));
+  crop.y = Math.min(0, Math.max(S - crop.img.naturalHeight * k, crop.y));
+  $('crop-img').style.transform = `translate(${crop.x}px, ${crop.y}px) scale(${k})`;
 }
+// 以框內某一點為中心縮放
+function cropZoomTo(zoom, cx = cropSize() / 2, cy = cropSize() / 2) {
+  const k0 = cropScale();
+  crop.zoom = Math.min(4, Math.max(1, zoom));
+  const k1 = cropScale();
+  crop.x = cx - (cx - crop.x) * k1 / k0;
+  crop.y = cy - (cy - crop.y) * k1 / k0;
+  $('crop-zoom').value = crop.zoom;
+  cropDraw();
+}
+function openCropper(file) {
+  const url = URL.createObjectURL(file);
+  const img = $('crop-img');
+  img.onload = () => {
+    crop.img = img; crop.url = url; crop.zoom = 1;
+    $('crop-zoom').value = 1;
+    $('cropper').classList.remove('hidden');
+    const S = cropSize(), k = cropScale();
+    crop.x = (S - img.naturalWidth * k) / 2;   // 一開始置中
+    crop.y = (S - img.naturalHeight * k) / 2;
+    cropDraw();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('err').textContent = '無法讀取這張圖片'; };
+  img.src = url;
+}
+function closeCropper() {
+  $('cropper').classList.add('hidden');
+  if (crop.url) URL.revokeObjectURL(crop.url);
+  crop.img = crop.url = null;
+  crop.pointers.clear(); crop.pinch = null;
+  $('file').value = '';
+}
+const cropBox = $('crop-box');
+cropBox.addEventListener('pointerdown', (e) => {
+  cropBox.setPointerCapture(e.pointerId);
+  crop.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+});
+cropBox.addEventListener('pointermove', (e) => {
+  const prev = crop.pointers.get(e.pointerId);
+  if (!prev || !crop.img) return;
+  crop.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (crop.pointers.size === 2) {
+    // 雙指：用兩指距離變化縮放，以兩指中點為中心
+    const [a, b] = [...crop.pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const r = cropBox.getBoundingClientRect();
+    if (crop.pinch) cropZoomTo(crop.zoom * d / crop.pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    crop.pinch = d;
+  } else {
+    crop.x += e.clientX - prev.x;
+    crop.y += e.clientY - prev.y;
+    cropDraw();
+  }
+});
+const pointerUp = (e) => { crop.pointers.delete(e.pointerId); crop.pinch = null; };
+cropBox.addEventListener('pointerup', pointerUp);
+cropBox.addEventListener('pointercancel', pointerUp);
+cropBox.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const r = cropBox.getBoundingClientRect();
+  cropZoomTo(crop.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+$('crop-zoom').oninput = (e) => cropZoomTo(parseFloat(e.target.value));
+$('crop-cancel').onclick = closeCropper;
+$('crop-ok').onclick = () => {
+  const k = cropScale(), side = cropSize() / k;
+  const c = document.createElement('canvas');
+  c.width = c.height = 900;
+  c.getContext('2d').drawImage(crop.img, -crop.x / k, -crop.y / k, side, side, 0, 0, 900, 900);
+  draft.image = c.toDataURL('image/jpeg', 0.82);
+  setPreview(draft.image);
+  $('err').textContent = '';
+  closeCropper();
+};
 
 // 照片傳到 salon-1212，資料庫只記檔名；舊照片不刪（匿名的人沒有刪檔權限）
 async function uploadImage(dataUrl) {
@@ -336,11 +428,10 @@ async function uploadImage(dataUrl) {
 
 $('text').oninput = updateCount;
 $('cancel').onclick = () => show('wall-view');
-$('file').onchange = async (e) => {
+$('file').onchange = (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { draft.image = await toJpeg(f); setPreview(draft.image); $('err').textContent = ''; }
-  catch (err) { $('err').textContent = err.message; }
+  openCropper(f);
 };
 $('rm-img').onclick = () => { draft.image = null; draft.existing = null; $('file').value = ''; setPreview(null); };
 $('send').onclick = async () => {
