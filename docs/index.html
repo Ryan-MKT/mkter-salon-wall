@@ -100,7 +100,13 @@
   .field.bad input, .field.bad textarea { border-color:var(--red); border-width:2px; background:#fff5f5; }
   .field input::placeholder, .field textarea::placeholder { color:rgba(0,0,0,.2); }
   .err { color:var(--red); font-weight:700; font-size:calc(34 * var(--u)); text-align:center; min-height:1.4em; margin-top:calc(40 * var(--u)); }
-  #send { margin-top:calc(100 * var(--u)); }
+  /* 返回／送出並排，刪除放在提示字下面 */
+  .form-btns { display:flex; justify-content:center; gap:calc(30 * var(--u)); margin-top:calc(100 * var(--u)); }
+  .form-btns .cta { margin:0; width:calc(330 * var(--u)); min-width:0; padding:0; }
+  .form-btns .ghost { background:#fff; color:var(--ink); border:calc(3 * var(--u)) solid var(--ink); }
+  .del-btn { display:block; width:calc(690 * var(--u)); height:calc(120 * var(--u)); margin:calc(150 * var(--u)) auto 0; border-radius:calc(60 * var(--u));
+    border:calc(3 * var(--u)) solid var(--red); color:var(--red); font-weight:900; font-size:calc(44 * var(--u)); transition:transform .15s; }
+  .del-btn:active, .form-btns .cta:active { transform:scale(.97); }
   .hint { text-align:center; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:var(--mute); margin-top:calc(25 * var(--u)); }
   /* 裁切視窗：拖曳移動、滑桿／滾輪／雙指縮放，按確定才採用 */
   #cropper { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -116,9 +122,6 @@
   .crop-btns button { height:44px; padding:0 22px; border-radius:22px; font-weight:900; font-size:16px; }
   #crop-cancel { color:var(--ink); background:var(--gray); }
   #crop-ok { color:#fff; background:var(--ink); }
-  .text-btns { display:flex; justify-content:center; gap:calc(60 * var(--u)); margin-top:calc(40 * var(--u)); }
-  .text-btns button { font-weight:700; font-size:calc(32 * var(--u)); color:var(--mute); text-decoration:underline; }
-  .text-btns #del { color:var(--red); }
   #form-view .logo { margin-top:calc(220 * var(--u)); }
 </style>
 </head>
@@ -159,9 +162,9 @@
     <div class="field"><label for="text"><span>自我介紹｜內文<i>*</i></span><span class="count" id="count">（ 0 / 100字 ）</span></label>
       <textarea id="text" maxlength="100" placeholder="在這裡打字…"></textarea></div>
     <div class="err" id="err"></div>
-    <button class="cta" id="send">送出</button>
+    <div class="form-btns"><button class="cta ghost" id="cancel" type="button">返回</button><button class="cta" id="send">送出</button></div>
     <div class="hint">還可以回來修改唷～</div>
-    <div class="text-btns"><button id="cancel" type="button">← 回到牆上</button><button id="del" type="button" class="hidden">刪除我的自我介紹</button></div>
+    <button class="del-btn hidden" id="del" type="button">刪除我的自我介紹</button>
   </div>
   <img class="logo" src="assets/logo.png" alt="MKTer 行銷人沙龍">
 </div>
