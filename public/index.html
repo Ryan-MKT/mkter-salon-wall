@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MKTer Salon｜行銷人沙龍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@700&family=Lora:wght@700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* 設計稿是 1080 寬的手機畫面；--u ＝ 設計稿 1px，最寬 540px */
+  :root { --u:calc(min(100vw, 540px) / 1080); --ink:#393842; --gray:#f4f2f2; --mute:rgba(0,0,0,.25); --red:#c53f3f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e8e8; font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; color:var(--ink); }
+  .page { width:calc(1080 * var(--u)); margin:0 auto; background:#fff; min-height:100vh; overflow:hidden; padding-bottom:calc(52 * var(--u)); }
+  .hidden { display:none !important; }
+  button { font:inherit; cursor:pointer; border:0; background:none; color:inherit; padding:0; }
+
+  /* 主視覺 */
+  .hero { position:relative; height:calc(1578 * var(--u)); }
+  .brand { position:absolute; left:calc(82 * var(--u)); top:calc(182 * var(--u)); margin:0; z-index:1;
+    font:700 calc(130 * var(--u))/calc(150 * var(--u)) Lora, Georgia, serif; color:#000; }
+  .tags { position:absolute; left:calc(82 * var(--u)); top:calc(461 * var(--u)); z-index:1;
+    font:700 calc(36 * var(--u))/calc(110 * var(--u)) "BIZ UDPGothic","Noto Sans TC",sans-serif; letter-spacing:calc(7.56 * var(--u)); color:#000; }
+  .date { position:absolute; left:calc(772 * var(--u)); top:calc(200 * var(--u)); z-index:1; white-space:pre;
+    font:700 calc(32 * var(--u))/1.6 Lora, Georgia, serif; color:#000; }
+  .hero .people { position:absolute; left:0; top:calc(299 * var(--u)); width:calc(1080 * var(--u)); height:calc(1279 * var(--u)); display:block; }
+  .welcome { text-align:center; margin:calc(170 * var(--u)) 0 0; font-weight:900; font-size:calc(80 * var(--u)); line-height:1.4; }
+  .sub { text-align:center; margin:calc(82 * var(--u)) 0 calc(271 * var(--u)); font-weight:700; font-size:calc(60 * var(--u)); line-height:1.4; letter-spacing:calc(5.4 * var(--u)); }
+  .empty { text-align:center; font-weight:700; font-size:calc(40 * var(--u)); color:var(--mute); padding:calc(80 * var(--u)) 0; }
+
+  /* 資料夾卡片：一次只展開一張，其餘收合疊在一起 */
+  .card { position:relative; cursor:pointer; padding-top:calc(103 * var(--u)); filter:drop-shadow(calc(5 * var(--u)) calc(-5 * var(--u)) calc(25 * var(--u)) rgba(0,0,0,.12)); }
+  .card:not(:last-child) { margin-bottom:calc(-143 * var(--u)); }
+  .card:not(.open):not(:last-child) { height:calc(387 * var(--u)); margin-bottom:0; }
+  .card .tab { position:absolute; top:0; left:var(--tabx); width:calc(416 * var(--u)); height:calc(104 * var(--u)); color:var(--gray); transition:color .25s; }
+  .card .tab svg { display:block; width:100%; height:100%; }
+  .card .tab span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:calc(4 * var(--u)) calc(56 * var(--u)) 0 calc(20 * var(--u));
+    font-weight:900; font-size:calc(50 * var(--u)); line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .body { position:relative; min-height:calc(758 * var(--u)); background:var(--gray); transition:background-color .25s;
+    padding:calc(113 * var(--u)) 0 calc(180 * var(--u)); }
+  .card.open .tab { color:var(--bg); }
+  .card.open .body { background:var(--bg); }
+  .card .txt { width:calc(449 * var(--u)); margin-left:calc(63 * var(--u)); word-break:break-word; }
+  .card.flip .txt { margin-left:calc(580 * var(--u)); }
+  .card h3 { margin:0; font-weight:900; font-size:calc(40 * var(--u)); line-height:1.4; }
+  .card p { margin:calc(58 * var(--u)) 0 0; font-weight:700; font-size:calc(32 * var(--u)); line-height:1.51; white-space:pre-wrap; }
+  .card .link { display:inline-block; margin-top:calc(24 * var(--u)); font-weight:700; font-size:calc(28 * var(--u)); color:var(--ink); word-break:break-all; }
+  .card:not(.open) p, .card:not(.open) .link { visibility:hidden; }
+  .pic { position:absolute; top:calc(103 * var(--u)); left:calc(543 * var(--u)); width:calc(476 * var(--u)); height:calc(476 * var(--u));
+    background:#fff; border-radius:calc(4 * var(--u)); transform:rotate(var(--rot)); box-shadow:0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.12); }
+  .card.flip .pic { left:calc(48 * var(--u)); }
+  .pic .inner { position:absolute; inset:calc(26.3 * var(--u)); background:var(--inner); border-radius:calc(4 * var(--u)); overflow:hidden;
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:calc(160 * var(--u)); color:rgba(255,255,255,.85); }
+  .pic .inner img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pic .clip { position:absolute; top:calc(-58 * var(--u)); left:calc(299 * var(--u)); width:calc(106 * var(--u)); height:calc(106 * var(--u));
+    transform:rotate(var(--cliprot)); filter:drop-shadow(calc(4 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.25)); }
+  .card.flip .pic .clip { left:calc(29 * var(--u)); }
+
+  /* 底部按鈕與 logo */
+  .cta { display:flex; align-items:center; justify-content:center; gap:calc(14 * var(--u)); margin:calc(358 * var(--u)) auto 0; height:calc(120 * var(--u));
+    padding:0 calc(70 * var(--u)); min-width:calc(213 * var(--u)); border-radius:calc(84.5 * var(--u)); background:var(--ink); color:#fff;
+    font-weight:900; font-size:calc(50 * var(--u)); line-height:1.4; transition:transform .15s, opacity .15s; }
+  .cta:hover { opacity:.9; } .cta:active { transform:scale(.97); }
+  #cta.wide { width:calc(505 * var(--u)); }
+  .pen { width:calc(49 * var(--u)); height:calc(49 * var(--u)); background:#fff; -webkit-mask:url(/assets/pencil.png) center/contain no-repeat; mask:url(/assets/pencil.png) center/contain no-repeat; }
+  .logo { display:block; width:calc(160 * var(--u)); height:calc(160 * var(--u)); margin:calc(359 * var(--u)) auto 0; }
+
+  /* 自我介紹表單 */
+  .form-head { position:relative; height:calc(668 * var(--u)); }
+  .form-head .brand, .form-head .tags { left:calc(58 * var(--u)); }
+  .form-head .people { position:absolute; left:calc(461 * var(--u)); top:calc(212 * var(--u)); width:calc(561 * var(--u)); height:calc(322 * var(--u)); }
+  .form-head::after { content:""; position:absolute; left:calc(81 * var(--u)); width:calc(918 * var(--u)); bottom:0; border-top:1px solid rgba(0,0,0,.15); }
+  .form { padding:0 calc(82 * var(--u)); }
+  .form h2 { margin:calc(83 * var(--u)) 0 0; font-weight:900; font-size:calc(60 * var(--u)); line-height:1.4; color:#000; }
+  .avatar { position:relative; display:block; width:calc(437 * var(--u)); height:calc(437 * var(--u)); margin:calc(129 * var(--u)) auto 0; cursor:pointer; }
+  .avatar .ph { width:100%; height:100%; border-radius:50%; background:var(--gray); overflow:hidden; }
+  .avatar .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+  .avatar .cam { position:absolute; left:calc(312 * var(--u)); top:calc(310 * var(--u)); width:calc(126 * var(--u)); height:calc(126 * var(--u)); border-radius:50%;
+    background:#fff; border:1px solid rgba(0,0,0,.1); display:flex; align-items:center; justify-content:center; }
+  .avatar .cam img { width:calc(77 * var(--u)); height:calc(77 * var(--u)); opacity:.3; }
+  .avatar input { position:absolute; width:1px; height:1px; opacity:0; }
+  .rm-img { display:block; margin:calc(20 * var(--u)) auto 0; font-weight:700; font-size:calc(30 * var(--u)); color:var(--mute); text-decoration:underline; }
+  .field { margin-top:calc(63 * var(--u)); }
+  .field:first-of-type { margin-top:calc(120 * var(--u)); }
+  .field label { display:flex; justify-content:space-between; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000; margin-bottom:calc(16 * var(--u)); }
+  .field label i { font-style:normal; color:var(--red); }
+  .field label .count { color:var(--mute); }
+  .field input, .field textarea { width:100%; font-family:inherit; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000;
+    border:1px solid var(--mute); background:#fff; outline:none; transition:border-color .15s; }
+  .field input { height:calc(102 * var(--u)); border-radius:calc(51 * var(--u)); padding:0 calc(41 * var(--u)); }
+  .field textarea { height:calc(549 * var(--u)); border-radius:calc(51 * var(--u)); padding:calc(20 * var(--u)) calc(41 * var(--u)); resize:none; display:block; }
+  .field input:focus, .field textarea:focus { border-color:var(--ink); }
+  .field input::placeholder, .field textarea::placeholder { color:rgba(0,0,0,.2); }
+  .err { color:var(--red); font-weight:700; font-size:calc(34 * var(--u)); text-align:center; min-height:1.4em; margin-top:calc(40 * var(--u)); }
+  #send { margin-top:calc(100 * var(--u)); }
+  .hint { text-align:center; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:var(--mute); margin-top:calc(25 * var(--u)); }
+  .text-btns { display:flex; justify-content:center; gap:calc(60 * var(--u)); margin-top:calc(40 * var(--u)); }
+  .text-btns button { font-weight:700; font-size:calc(32 * var(--u)); color:var(--mute); text-decoration:underline; }
+  .text-btns #del { color:var(--red); }
+  #form-view .logo { margin-top:calc(220 * var(--u)); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div id="wall-view">
+  <header class="hero">
+    <h1 class="brand">MKTer<br>Salon</h1>
+    <div class="tags">電商｜社群｜跨境</div>
+    <div class="date">2026  .  12  . 12</div>
+    <img class="people" src="/assets/hero.png" alt="">
+  </header>
+  <h2 class="welcome">歡迎來到行銷人沙龍！</h2>
+  <div class="sub">來看看還有哪些人也來了<br>看到想聊的人可以聲打招呼哦</div>
+  <div id="wall"></div>
+  <button class="cta" id="cta"></button>
+  <img class="logo" src="/assets/logo.png" alt="MKTer 行銷人沙龍">
+</div>
+
+<div id="form-view" class="hidden">
+  <header class="hero form-head">
+    <h1 class="brand">MKTer<br>Salon</h1>
+    <div class="tags">電商｜社群｜跨境</div>
+    <img class="people" src="/assets/hero-small.png" alt="">
+  </header>
+  <div class="form">
+    <h2>我的自我介紹</h2>
+    <label class="avatar" title="上傳照片">
+      <div class="ph"><img id="preview-img" class="hidden" alt=""></div>
+      <span class="cam"><img src="/assets/camera.png" alt=""></span>
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <button class="rm-img hidden" id="rm-img" type="button">移除照片</button>
+    <div class="field"><label for="name"><span>暱稱<i>*</i></span></label><input type="text" id="name" maxlength="20" placeholder="例如：Kero Bo"></div>
+    <div class="field"><label for="link"><span>社群連結（threads/instagram/LINE 等）</span></label><input type="url" id="link" maxlength="300" placeholder="https://"></div>
+    <div class="field"><label for="title"><span>自我介紹｜標題<i>*</i></span></label><input type="text" id="title" maxlength="40" placeholder="一句話介紹自己"></div>
+    <div class="field"><label for="text"><span>自我介紹｜內文<i>*</i></span><span class="count" id="count">（ 0 / 100字 ）</span></label>
+      <textarea id="text" maxlength="100" placeholder="在這裡打字…"></textarea></div>
+    <div class="err" id="err"></div>
+    <button class="cta" id="send">送出</button>
+    <div class="hint">還可以回來修改唷～</div>
+    <div class="text-btns"><button id="cancel" type="button">← 回到牆上</button><button id="del" type="button" class="hidden">刪除我的自我介紹</button></div>
+  </div>
+  <img class="logo" src="/assets/logo.png" alt="MKTer 行銷人沙龍">
+</div>
+
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+let owner = ls.get('owner');
+if (!owner) { owner = crypto.randomUUID(); ls.set('owner', owner); }
+
+// draft.image：undefined＝沒動（編輯時沿用舊圖）、null＝移除、字串＝新圖 data URL
+let draft = null;
+const show = (v) => {
+  for (const id of ['wall-view', 'form-view']) $(id).classList.toggle('hidden', id !== v);
+  window.scrollTo(0, 0);
+};
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Owner': owner }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || '發生錯誤');
+  return data;
+}
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+// 設計稿的資料夾配色：[展開底色, 照片底色]；自己的那張固定用蜜桃色
+const COLORS = [['#cdc7b5', '#efe6cb'], ['#b6c7d1', '#d3edf5'], ['#e1c4be', '#fbeae7'], ['#fff6da', '#efe6cb']];
+const MINE_COLOR = ['#ffe9dc', '#d3edf5'];
+const TAB_X = [51, 287, 628];                    // 標籤位置：左、中、右輪流
+const ROT = [[4.7, 6], [-5.47, -18.5], [-5.33, 18.6], [1.3, 1.3]]; // [照片角度, 夾子角度]
+const TAB_PATH = 'M5.45283 18.7237C6.12607 8.19507 14.8619 0 25.4121 0H354.521C362.279 0 369.336 4.48553 372.629 11.5088L416 104H0L5.45283 18.7237Z';
+
+let notes = [];
+let openId = null;
+function card(n, i) {
+  const [bg, inner] = n.mine ? MINE_COLOR : COLORS[i % COLORS.length];
+  const [rot, cliprot] = ROT[i % ROT.length];
+  const c = el('article', 'card' + (i % 2 ? ' flip' : '') + (n.id === openId ? ' open' : ''));
+  c.style.cssText = `--bg:${bg};--inner:${inner};--tabx:calc(${TAB_X[i % 3]} * var(--u));--rot:${rot}deg;--cliprot:${cliprot}deg`;
+  const tab = el('div', 'tab');
+  tab.innerHTML = `<svg viewBox="0 0 416 104" preserveAspectRatio="none"><path d="${TAB_PATH}" fill="currentColor"/></svg>`;
+  tab.append(el('span', null, n.name));
+  const body = el('div', 'body');
+  const txt = el('div', 'txt');
+  if (n.title) txt.append(el('h3', null, n.title));
+  txt.append(el('p', null, n.text));
+  if (n.link) {
+    const a = el('a', 'link', '🔗 ' + n.link);
+    a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.onclick = (e) => e.stopPropagation();
+    txt.append(a);
+  }
+  const pic = el('div', 'pic');
+  const box = el('div', 'inner');
+  if (n.image) { const img = el('img'); img.src = n.image; img.alt = ''; box.append(img); }
+  else box.textContent = n.name.slice(0, 1).toUpperCase();
+  const clip = el('img', 'clip'); clip.src = '/assets/clip.png'; clip.alt = '';
+  pic.append(box, clip);
+  body.append(txt, pic);
+  c.append(tab, body);
+  c.onclick = () => { if (openId !== n.id) { openId = n.id; render(); } };
+  return c;
+}
+
+function render() {
+  const mine = notes.find((n) => n.mine);
+  // 自己的那張排最後；預設展開自己的，沒有就展開第一張
+  const list = notes.filter((n) => !n.mine);
+  if (mine) list.push(mine);
+  if (!list.some((n) => n.id === openId)) openId = mine ? mine.id : list[0]?.id ?? null;
+  const cta = $('cta');
+  cta.textContent = '';
+  if (mine) { cta.append('修改', el('span', 'pen')); cta.classList.remove('wide'); }
+  else { cta.textContent = '換我自我介紹 →'; cta.classList.add('wide'); }
+  cta.onclick = () => startFlow(mine || null);
+  const wall = $('wall');
+  wall.textContent = '';
+  if (!list.length) wall.append(el('div', 'empty', '還沒有人自我介紹，成為第一個吧！'));
+  list.forEach((n, i) => wall.append(card(n, i)));
+}
+async function load() { notes = await api('GET', '/api/notes'); render(); }
+
+function setPreview(src) {
+  $('preview-img').classList.toggle('hidden', !src);
+  $('rm-img').classList.toggle('hidden', !src);
+  if (src) $('preview-img').src = src;
+}
+const updateCount = () => { $('count').textContent = `（ ${$('text').value.length} / 100字 ）`; };
+
+function startFlow(note) {
+  draft = note
+    ? { id: note.id, image: undefined, existing: note.image }
+    : { id: null, image: null, existing: null };
+  $('name').value = note ? note.name : ls.get('name') || '';
+  $('link').value = note ? note.link : '';
+  $('title').value = note ? note.title : '';
+  $('text').value = note ? note.text.slice(0, 100) : '';
+  $('file').value = '';
+  setPreview(draft.existing);
+  updateCount();
+  $('del').classList.toggle('hidden', !note);
+  $('err').textContent = '';
+  show('form-view');
+}
+
+// 縮圖成最長邊 900px 的 JPEG，檔案小、伺服器只需收 JPEG
+function toJpeg(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => reject(new Error('無法讀取這張圖片'));
+    img.src = url;
+  });
+}
+
+$('text').oninput = updateCount;
+$('cancel').onclick = () => show('wall-view');
+$('file').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { draft.image = await toJpeg(f); setPreview(draft.image); $('err').textContent = ''; }
+  catch (err) { $('err').textContent = err.message; }
+};
+$('rm-img').onclick = () => { draft.image = null; draft.existing = null; $('file').value = ''; setPreview(null); };
+$('send').onclick = async () => {
+  const name = $('name').value.trim();
+  const title = $('title').value.trim();
+  const text = $('text').value.trim();
+  if (!name) { $('err').textContent = '請填暱稱'; return; }
+  if (!title) { $('err').textContent = '請填自我介紹標題'; return; }
+  if (!text) { $('err').textContent = '請填自我介紹內文'; return; }
+  ls.set('name', name);
+  const body = { name, title, text, link: $('link').value.trim() };
+  if (draft.image !== undefined) body.image = draft.image;
+  try {
+    const saved = draft.id ? await api('PUT', '/api/notes/' + draft.id, body) : await api('POST', '/api/notes', body);
+    openId = saved.id;
+    show('wall-view');
+    await load();
+  } catch (err) { $('err').textContent = err.message; }
+};
+$('del').onclick = async () => {
+  if (!confirm('確定刪除你的自我介紹？')) return;
+  try { await api('DELETE', '/api/notes/' + draft.id); show('wall-view'); await load(); }
+  catch (err) { $('err').textContent = err.message; }
+};
+
+show('wall-view');
+load();
+setInterval(() => { if (!$('form-view').classList.contains('hidden')) return; load(); }, 10000);
+</script>
+</body>
+</html>
