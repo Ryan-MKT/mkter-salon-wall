@@ -46,6 +46,8 @@
   .card.flip .txt { margin-left:calc(580 * var(--u)); }
   .card h3 { white-space:pre-line; margin:0; font-weight:900; font-size:calc(40 * var(--u)); line-height:1.4; }
   .card p { margin:calc(58 * var(--u)) 0 0; font-weight:700; font-size:calc(32 * var(--u)); line-height:1.51; white-space:pre-wrap; }
+  /* 講者文案照 Figma 的斷行，不自動換行；放不下時 layoutCards() 會把字縮小 */
+  .card .fixed { white-space:pre; }
   .card .link { display:inline-flex; align-items:center; margin-top:calc(40 * var(--u)); height:calc(80 * var(--u)); padding:0 calc(40 * var(--u));
     border-radius:calc(40 * var(--u)); background:var(--ink); color:#fff; font-weight:900; font-size:calc(30 * var(--u)); text-decoration:none; white-space:nowrap; }
   .card .link:active { transform:scale(.97); }
@@ -247,8 +249,9 @@ function card(n, i) {
   tab.append(el('span', null, n.name));
   const body = el('div', 'body');
   const txt = el('div', 'txt');
-  if (n.title) txt.append(el('h3', null, n.title));
-  txt.append(el('p', null, n.text));
+  const fixed = SPEAKERS.includes(n) ? 'fixed' : null;
+  if (n.title) txt.append(el('h3', fixed, n.title));
+  txt.append(el('p', fixed, n.text));
   if (n.link) {
     const a = el('a', 'link', '進一步認識我 →');
     a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -275,6 +278,10 @@ function card(n, i) {
 // 算每張卡片的高度；改高度時有 transition，所以展開／收合會滑動
 function layoutCards() {
   const u = document.querySelector('.page').clientWidth / 1080;
+  for (const t of $('wall').querySelectorAll('.fixed')) {
+    t.style.fontSize = '';
+    if (t.scrollWidth > t.clientWidth) t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * t.clientWidth / t.scrollWidth * 0.99 + 'px';
+  }
   const cards = [...$('wall').querySelectorAll('.card')];
   cards.forEach((c, i) => {
     if (i === cards.length - 1) return;
