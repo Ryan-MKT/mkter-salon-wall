@@ -102,7 +102,8 @@
   .field label { display:flex; justify-content:space-between; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000; margin-bottom:calc(16 * var(--u)); }
   .field label i { font-style:normal; color:var(--red); }
   .field label .count { color:var(--mute); }
-  .field input, .field textarea { width:100%; font-family:inherit; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000;
+  /* iPhone 輸入框字小於 16px 會自動放大畫面、回主頁也不縮回，所以至少 16px */
+  .field input, .field textarea { width:100%; font-family:inherit; font-weight:700; font-size:max(16px, calc(40 * var(--u))); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000;
     border:1px solid var(--mute); background:#fff; outline:none; transition:border-color .15s; }
   .field input { height:calc(102 * var(--u)); border-radius:calc(51 * var(--u)); padding:0 calc(41 * var(--u)); }
   .field textarea { height:calc(549 * var(--u)); border-radius:calc(51 * var(--u)); padding:calc(20 * var(--u)) calc(41 * var(--u)); resize:none; display:block; }
