@@ -296,6 +296,7 @@ function render() {
   else { cta.textContent = '換我自我介紹 →'; cta.classList.add('wide'); }
   cta.onclick = () => startFlow(mine || null);
   const wall = $('wall');
+  wall.classList.remove('anim'); // 重建時先關動畫，新卡片直接定位、不會滑動
   wall.textContent = '';
   if (!list.length) wall.append(el('div', 'empty', '還沒有人自我介紹，成為第一個吧！'));
   list.forEach((n, i) => wall.append(card(n, i)));
@@ -303,9 +304,14 @@ function render() {
   // 第一次畫完才開動畫，避免一進站就看到卡片在長高
   requestAnimationFrame(() => wall.classList.add('anim'));
 }
+let lastSig = null;
 async function load() {
   const { data, error } = await sb.from('intros').select('id,name,title,link,text,image,updated_at').order('updated_at', { ascending: false });
   if (error) throw error;
+  // 每 10 秒輪詢一次；資料沒變就不重畫，避免卡片整排重建造成畫面跳動
+  const sig = myId + JSON.stringify(data);
+  if (sig === lastSig) return;
+  lastSig = sig;
   notes = data.map(toNote);
   render();
 }
