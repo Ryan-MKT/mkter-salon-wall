@@ -351,8 +351,9 @@ $('del').onclick = async () => {
 };
 
 show('wall-view');
+render(); // 講者三張不用等資料庫，先畫出來
 try { myId = await rpc('my_intro_id', { p_secret: secret }); await load(); }
-catch (err) { $('wall').textContent = ''; $('wall').append(el('div', 'empty', '連不上資料庫：' + err.message)); throw err; }
+catch (err) { $('wall').prepend(el('div', 'empty', '連不上資料庫：' + err.message)); throw err; }
 setInterval(() => { if (!$('form-view').classList.contains('hidden')) return; load(); }, 10000);
 </script>
 </body>
