@@ -216,9 +216,27 @@ const el = (tag, cls, text) => {
 const imageUrl = (path) => path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null;
 const toNote = (r) => ({ id: r.id, name: r.name, title: r.title, link: r.link, text: r.text, image: imageUrl(r.image), mine: r.id === myId });
 
-// 設計稿的資料夾配色：[展開底色, 照片底色]；自己的那張固定用蜜桃色
+// 講者用設計稿的資料夾配色：[展開底色, 照片底色]
 const COLORS = [['#cdc7b5', '#efe6cb'], ['#b6c7d1', '#d3edf5'], ['#e1c4be', '#fbeae7'], ['#fff6da', '#efe6cb']];
-const MINE_COLOR = ['#ffe9dc', '#d3edf5'];
+// 一般人用 12 色色票
+const PALETTE = ['#f9e6eb', '#f7e9ee', '#fadcd6', '#ffe9dc', '#fff6da', '#e9f6f1', '#eef4df', '#eff6ed', '#eaf4ff', '#ececfa', '#efeaf4', '#fdf7f2'];
+// 配色：照 id 排序，每人從「目前用最少次」的顏色裡挑自己最偏好的（偏好順序由 id 算出）
+// → 12 色用完一輪才重複，而且每台裝置算出來都一樣
+function hash(str, k) {
+  let h = 2166136261 ^ k;
+  for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+function assignColors(list) {
+  const used = PALETTE.map(() => 0);
+  for (const n of [...list].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const min = Math.min(...used);
+    let best = -1;
+    for (let c = 0; c < PALETTE.length; c++) if (used[c] === min && (best < 0 || hash(n.id, c) < hash(n.id, best))) best = c;
+    n.color = best;
+    used[best]++;
+  }
+}
 const TAB_X = [51, 287, 628];                    // 標籤位置：左、中、右輪流
 const ROT = [[4.7, 6], [-5.47, -18.5], [-5.33, 18.6], [1.3, 1.3]]; // [照片角度, 夾子角度]
 const TAB_PATH = 'M5.45283 18.7237C6.12607 8.19507 14.8619 0 25.4121 0H354.521C362.279 0 369.336 4.48553 372.629 11.5088L416 104H0L5.45283 18.7237Z';
@@ -239,7 +257,7 @@ const SPEAKERS = [
 let notes = [];
 let openId = null;
 function card(n, i) {
-  const [bg, inner] = n.mine ? MINE_COLOR : COLORS[i % COLORS.length];
+  const [bg, inner] = n.color === undefined ? COLORS[i % COLORS.length] : [PALETTE[n.color], PALETTE[n.color]];
   const [rot, cliprot] = ROT[i % ROT.length];
   const c = el('article', 'card' + (i % 2 ? ' flip' : '') + (n.id === openId ? ' open' : ''));
   c.dataset.id = n.id;
@@ -321,6 +339,7 @@ async function load() {
   if (sig === lastSig) return;
   lastSig = sig;
   notes = data.map(toNote);
+  assignColors(notes);
   render();
 }
 
