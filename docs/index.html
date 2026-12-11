@@ -80,16 +80,25 @@
   .form-head::after { content:""; position:absolute; left:calc(81 * var(--u)); width:calc(918 * var(--u)); bottom:0; border-top:1px solid rgba(0,0,0,.15); }
   .form { padding:0 calc(82 * var(--u)); }
   .form h2 { margin:calc(83 * var(--u)) 0 0; font-weight:900; font-size:calc(60 * var(--u)); line-height:1.4; color:#000; }
-  .avatar { position:relative; display:block; width:calc(437 * var(--u)); height:calc(437 * var(--u)); margin:calc(129 * var(--u)) auto 0; cursor:pointer; }
+  .avatar-wrap { position:relative; width:calc(437 * var(--u)); margin:calc(129 * var(--u)) auto 0; }
+  .avatar { position:relative; display:block; width:calc(437 * var(--u)); height:calc(437 * var(--u)); cursor:pointer; }
+  /* 已有照片時點頭像跳出的選單：更換／刪除 */
+  .photo-menu { position:absolute; z-index:20; top:calc(400 * var(--u)); left:calc(120 * var(--u)); width:calc(460 * var(--u)); padding:calc(12 * var(--u)) 0;
+    border-radius:calc(36 * var(--u)); background:rgba(255,255,255,.95); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+    box-shadow:0 calc(10 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.18); }
+  .photo-menu button { display:flex; align-items:center; gap:calc(30 * var(--u)); width:100%; padding:calc(26 * var(--u)) calc(50 * var(--u));
+    font-weight:700; font-size:calc(42 * var(--u)); color:#000; }
+  .photo-menu button + button { border-top:1px solid rgba(0,0,0,.08); }
+  .photo-menu svg { width:calc(52 * var(--u)); height:calc(52 * var(--u)); flex:none; }
+  .photo-menu .danger { color:var(--red); }
   .avatar .ph { width:100%; height:100%; border-radius:calc(24 * var(--u)); background:var(--gray) url(assets/avatar-example.webp) center/cover; overflow:hidden; }
   .avatar .ph img { width:100%; height:100%; object-fit:cover; display:block; }
   .avatar .cam { position:absolute; left:calc(345 * var(--u)); top:calc(345 * var(--u)); width:calc(126 * var(--u)); height:calc(126 * var(--u)); border-radius:50%;
     background:#fff; border:1px solid rgba(0,0,0,.1); display:flex; align-items:center; justify-content:center; }
   .avatar .cam img { width:calc(77 * var(--u)); height:calc(77 * var(--u)); opacity:.3; }
   .avatar input { position:absolute; width:1px; height:1px; opacity:0; }
-  .rm-img { display:block; margin:calc(20 * var(--u)) auto 0; font-weight:700; font-size:calc(30 * var(--u)); color:var(--mute); text-decoration:underline; }
   .field { margin-top:calc(63 * var(--u)); }
-  .field:first-of-type { margin-top:calc(120 * var(--u)); }
+  .avatar-wrap + .field { margin-top:calc(120 * var(--u)); }
   .field label { display:flex; justify-content:space-between; font-weight:700; font-size:calc(40 * var(--u)); line-height:1.4; letter-spacing:calc(2 * var(--u)); color:#000; margin-bottom:calc(16 * var(--u)); }
   .field label i { font-style:normal; color:var(--red); }
   .field label .count { color:var(--mute); }
@@ -151,12 +160,17 @@
   </header>
   <div class="form">
     <h2>我的自我介紹</h2>
-    <label class="avatar" title="上傳照片">
+    <div class="avatar-wrap">
+    <label class="avatar" id="avatar" title="上傳照片">
       <div class="ph"><img id="preview-img" class="hidden" alt=""></div>
       <span class="cam"><img src="assets/camera.png" alt=""></span>
       <input type="file" id="file" accept="image/*">
     </label>
-    <button class="rm-img hidden" id="rm-img" type="button">移除照片</button>
+    <div class="photo-menu hidden" id="photo-menu">
+      <button type="button" id="pm-change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>更換照片</button>
+      <button type="button" id="pm-del" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>刪除照片</button>
+    </div>
+    </div>
     <div class="field"><label for="name"><span>暱稱<i>*</i></span></label><input type="text" id="name" maxlength="20" placeholder="例如：Keroro"></div>
     <div class="field"><label for="link"><span>社群連結（threads/instagram/LINE 等）</span></label><input type="url" id="link" maxlength="300" placeholder="https://"></div>
     <div class="field"><label for="title"><span>自我介紹｜標題<i>*</i></span></label><input type="text" id="title" maxlength="40" placeholder="一句有趣的介紹，讓大家想認識你！"></div>
@@ -350,7 +364,7 @@ async function load() {
 
 function setPreview(src) {
   $('preview-img').classList.toggle('hidden', !src);
-  $('rm-img').classList.toggle('hidden', !src);
+  $('photo-menu').classList.add('hidden');
   if (src) $('preview-img').src = src;
 }
 const updateCount = () => { $('count').textContent = `（ ${$('text').value.length} / 100字 ）`; };
@@ -476,7 +490,17 @@ $('file').onchange = (e) => {
   if (!f) return;
   openCropper(f);
 };
-$('rm-img').onclick = () => { draft.image = null; draft.existing = null; $('file').value = ''; setPreview(null); };
+// 沒照片：點頭像直接開選檔；有照片：先跳出選單（更換／刪除）
+$('avatar').addEventListener('click', (e) => {
+  if (e.target === $('file') || $('preview-img').classList.contains('hidden')) return;
+  e.preventDefault();
+  $('photo-menu').classList.toggle('hidden');
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.avatar-wrap')) $('photo-menu').classList.add('hidden');
+});
+$('pm-change').onclick = () => { $('photo-menu').classList.add('hidden'); $('file').click(); };
+$('pm-del').onclick = () => { draft.image = null; draft.existing = null; $('file').value = ''; setPreview(null); };
 $('send').onclick = async () => {
   const name = $('name').value.trim();
   const title = $('title').value.trim();
