@@ -46,8 +46,10 @@
   .card.flip .txt { margin-left:calc(580 * var(--u)); }
   .card h3 { white-space:pre-line; margin:0; font-weight:900; font-size:calc(40 * var(--u)); line-height:1.4; }
   .card p { margin:calc(58 * var(--u)) 0 0; font-weight:700; font-size:calc(32 * var(--u)); line-height:1.51; white-space:pre-wrap; }
-  .card .link { display:inline-block; margin-top:calc(24 * var(--u)); font-weight:700; font-size:calc(28 * var(--u)); color:var(--ink); word-break:break-all; }
-  .card p, .card .link { transition:opacity .35s; }
+  .card .link { display:inline-flex; align-items:center; margin-top:calc(40 * var(--u)); height:calc(80 * var(--u)); padding:0 calc(40 * var(--u));
+    border-radius:calc(40 * var(--u)); background:var(--ink); color:#fff; font-weight:900; font-size:calc(30 * var(--u)); text-decoration:none; white-space:nowrap; }
+  .card .link:active { transform:scale(.97); }
+  .card p, .card .link { transition:opacity .35s, transform .15s; }
   .card:not(.open) p, .card:not(.open) .link { opacity:0; }
   .pic { position:absolute; top:calc(103 * var(--u)); left:calc(543 * var(--u)); width:calc(476 * var(--u)); height:calc(476 * var(--u));
     background:#fff; border-radius:calc(4 * var(--u)); transform:rotate(var(--rot)); box-shadow:0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.12); }
@@ -247,7 +249,7 @@ function card(n, i) {
   if (n.title) txt.append(el('h3', null, n.title));
   txt.append(el('p', null, n.text));
   if (n.link) {
-    const a = el('a', 'link', '🔗 ' + n.link);
+    const a = el('a', 'link', '進一步認識我 →');
     a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.onclick = (e) => e.stopPropagation();
     txt.append(a);
