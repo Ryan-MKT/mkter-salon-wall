@@ -78,7 +78,7 @@
   .form { padding:0 calc(82 * var(--u)); }
   .form h2 { margin:calc(83 * var(--u)) 0 0; font-weight:900; font-size:calc(60 * var(--u)); line-height:1.4; color:#000; }
   .avatar { position:relative; display:block; width:calc(437 * var(--u)); height:calc(437 * var(--u)); margin:calc(129 * var(--u)) auto 0; cursor:pointer; }
-  .avatar .ph { width:100%; height:100%; border-radius:calc(24 * var(--u)); background:var(--gray); overflow:hidden; }
+  .avatar .ph { width:100%; height:100%; border-radius:calc(24 * var(--u)); background:var(--gray) url(assets/avatar-example.webp) center/cover; overflow:hidden; }
   .avatar .ph img { width:100%; height:100%; object-fit:cover; display:block; }
   .avatar .cam { position:absolute; left:calc(345 * var(--u)); top:calc(345 * var(--u)); width:calc(126 * var(--u)); height:calc(126 * var(--u)); border-radius:50%;
     background:#fff; border:1px solid rgba(0,0,0,.1); display:flex; align-items:center; justify-content:center; }
@@ -150,7 +150,7 @@
       <input type="file" id="file" accept="image/*">
     </label>
     <button class="rm-img hidden" id="rm-img" type="button">移除照片</button>
-    <div class="field"><label for="name"><span>暱稱<i>*</i></span></label><input type="text" id="name" maxlength="20" placeholder="例如：Kero Bo"></div>
+    <div class="field"><label for="name"><span>暱稱<i>*</i></span></label><input type="text" id="name" maxlength="20" placeholder="例如：Keroro"></div>
     <div class="field"><label for="link"><span>社群連結（threads/instagram/LINE 等）</span></label><input type="url" id="link" maxlength="300" placeholder="https://"></div>
     <div class="field"><label for="title"><span>自我介紹｜標題<i>*</i></span></label><input type="text" id="title" maxlength="40" placeholder="一句話介紹自己"></div>
     <div class="field"><label for="text"><span>自我介紹｜內文<i>*</i></span><span class="count" id="count">（ 0 / 100字 ）</span></label>
