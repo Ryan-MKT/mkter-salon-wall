@@ -51,6 +51,7 @@
   .card .link { display:inline-flex; align-items:center; margin-top:calc(40 * var(--u)); height:calc(80 * var(--u)); padding:0 calc(40 * var(--u));
     border-radius:calc(40 * var(--u)); background:var(--ink); color:#fff; font-weight:900; font-size:calc(30 * var(--u)); text-decoration:none; white-space:nowrap; }
   .card .link:active { transform:scale(.97); }
+  .card .link .ext { width:1.1em; height:1.1em; margin-left:.4em; background:#fff; -webkit-mask:url(assets/external.png) center/contain no-repeat; mask:url(assets/external.png) center/contain no-repeat; }
   .card p, .card .link { transition:opacity .35s, transform .15s; }
   .card:not(.open) p, .card:not(.open) .link { opacity:0; }
   .pic { position:absolute; top:calc(103 * var(--u)); left:calc(543 * var(--u)); width:calc(476 * var(--u)); height:calc(476 * var(--u));
@@ -274,7 +275,8 @@ function card(n, i) {
   if (n.title) txt.append(el('h3', fixed, n.title));
   txt.append(el('p', fixed, n.text));
   if (n.link) {
-    const a = el('a', 'link', '進一步認識我 →');
+    const a = el('a', 'link', '進一步認識我');
+    a.append(el('span', 'ext'));
     a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.onclick = (e) => e.stopPropagation();
     txt.append(a);
