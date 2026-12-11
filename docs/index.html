@@ -95,6 +95,7 @@
   .field input { height:calc(102 * var(--u)); border-radius:calc(51 * var(--u)); padding:0 calc(41 * var(--u)); }
   .field textarea { height:calc(549 * var(--u)); border-radius:calc(51 * var(--u)); padding:calc(20 * var(--u)) calc(41 * var(--u)); resize:none; display:block; }
   .field input:focus, .field textarea:focus { border-color:var(--ink); }
+  .field.bad input, .field.bad textarea { border-color:var(--red); border-width:2px; background:#fff5f5; }
   .field input::placeholder, .field textarea::placeholder { color:rgba(0,0,0,.2); }
   .err { color:var(--red); font-weight:700; font-size:calc(34 * var(--u)); text-align:center; min-height:1.4em; margin-top:calc(40 * var(--u)); }
   #send { margin-top:calc(100 * var(--u)); }
@@ -336,6 +337,7 @@ function startFlow(note) {
   updateCount();
   $('del').classList.toggle('hidden', !note);
   $('err').textContent = '';
+  for (const f of document.querySelectorAll('.field.bad')) f.classList.remove('bad');
   show('form-view');
 }
 
@@ -435,6 +437,8 @@ async function uploadImage(dataUrl) {
 }
 
 $('text').oninput = updateCount;
+const REQUIRED = [['name', '暱稱'], ['title', '自我介紹標題'], ['text', '自我介紹內文']];
+for (const id of ['name', 'title', 'text', 'link']) $(id).addEventListener('input', () => $(id).parentElement.classList.remove('bad'));
 $('cancel').onclick = () => show('wall-view');
 $('file').onchange = (e) => {
   const f = e.target.files[0];
@@ -447,10 +451,11 @@ $('send').onclick = async () => {
   const title = $('title').value.trim();
   const text = $('text').value.trim();
   const link = $('link').value.trim();
-  if (!name) { $('err').textContent = '請填暱稱'; return; }
-  if (!title) { $('err').textContent = '請填自我介紹標題'; return; }
-  if (!text) { $('err').textContent = '請填自我介紹內文'; return; }
-  if (link && !/^https?:\/\//i.test(link)) { $('err').textContent = '社群連結要用 http:// 或 https:// 開頭'; return; }
+  // 必填（紅色＊）沒填：全部框紅、跳到第一個沒填的
+  const missing = REQUIRED.filter(([id]) => !$(id).value.trim());
+  for (const [id] of REQUIRED) $(id).parentElement.classList.toggle('bad', missing.some(([m]) => m === id));
+  if (missing.length) { $('err').textContent = '請填寫：' + missing.map(([, label]) => label).join('、'); $(missing[0][0]).focus(); return; }
+  if (link && !/^https?:\/\//i.test(link)) { $('link').parentElement.classList.add('bad'); $('err').textContent = '社群連結要用 http:// 或 https:// 開頭'; $('link').focus(); return; }
   ls.set('name', name);
   $('send').disabled = true;
   try {
